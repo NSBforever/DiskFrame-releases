@@ -1,6 +1,6 @@
 // node website/download.test.mjs
 import assert from 'node:assert/strict'
-import { pickAssets, mb } from './download.js'
+import { pickAssets, mb, headline, mergeHistory, countVersions } from './download.js'
 
 const url = (n) => `https://github.com/NSBforever/DiskFrame-releases/releases/download/v1.6.0/${encodeURIComponent(n)}`
 const rel = {
@@ -22,4 +22,20 @@ assert.equal(pickAssets({ tag_name: 'v1.6.0', assets: [rel.assets[3]] }), null) 
 assert.equal(pickAssets({ ...rel, assets: [{ ...rel.assets[2], browser_download_url: 'https://evil.example/x.exe' }] }), null)
 assert.equal(mb(304379434), '290 MB')
 assert.equal(mb(261554040), '249 MB')
+// a future 2.4.0 joins the history and the count with no change to the page
+const known = [{ v: '1.6.1', d: 'Dec 9', t: 'A new drive page' }, { v: '1.6.0', d: 'Dec 9', t: 'Music, Recycle Bin, signed updates' }]
+const gh = [
+  { tag_name: 'v2.4.0', name: 'DiskFrame 2.4.0', published_at: '2027-03-14T10:00:00Z', body: '## DiskFrame 2.4.0\r\n### Faster thumbnails\r\n- x\r\n### Updating\r\n- y' },
+  { tag_name: 'v2.5.0-beta.1', prerelease: true, published_at: '2027-04-01T10:00:00Z' },
+  { tag_name: 'v1.6.1', name: 'DiskFrame 1.6.1', published_at: '2026-12-09T13:19:19Z', body: '### A new drive page' },
+  { tag_name: 'v1.6.0', name: 'DiskFrame 1.6.0', published_at: '2026-12-09T11:33:42Z', body: '### Music and voice recordings' }
+]
+const h = mergeHistory(known, gh)
+assert.deepEqual(h.map((r) => r.v), ['2.4.0', '1.6.1', '1.6.0'])
+assert.deepEqual(h[0], { v: '2.4.0', d: 'Mar 14', t: 'Faster thumbnails' })
+assert.equal(h[2].t, 'Music, Recycle Bin, signed updates') // the page's wording wins
+assert.equal(countVersions(gh), 11) // 8 earlier + 1.6.0, 1.6.1, 2.4.0; the beta is left out
+assert.equal(countVersions([]), 8)
+assert.equal(headline({ name: 'DiskFrame 2.4.0: Faster search', body: '' }), 'Faster search')
+assert.deepEqual(mergeHistory([], [{ tag_name: 'v1.10.0', published_at: '2027-01-01T00:00:00Z' }, { tag_name: 'v1.9.0', published_at: '2026-12-31T00:00:00Z' }]).map((r) => r.v), ['1.10.0', '1.9.0'])
 console.log('download.js: all checks pass')
