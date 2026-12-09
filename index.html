@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DiskFrame: photo and video gallery for drives on Windows</title>
+<meta name="description" content="DiskFrame shows every photo, video and song on a drive by month, place and trip, without importing or uploading anything. Free download for Windows 10 and 11.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DiskFrame: photo and video gallery for drives on Windows">
+<meta property="og:description" content="Plug in a drive and see every photo, video and song on it by month, place and trip.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="theme-color" content="#0a0a0c">
+<!-- <link rel="canonical" href="https://[the site's domain]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>:root { --p-bg:#0a0a0c; --p-surface:#131318; --p-ink:#f2f2f0; --p-muted:#878788; --p-accent:#e11d2e; --p-accent-ink:#ffffff; --p-action:#e11d2e; --p-action-ink:#ffffff; --p-inv-bg:#f2f2f0; --p-inv-surface:#dfdfde; --p-inv-ink:#0a0a0c; --p-inv-muted:#575758; --p-inv-accent:#e11d2e; --p-inv-accent-ink:#ffffff; --p-inv-action:#e11d2e; --p-inv-action-ink:#ffffff; --font-display:"Host Grotesk", system-ui, sans-serif; --font-text:"Host Grotesk", system-ui, sans-serif; --font-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; --display-weight:500; --display-tracking:-0.035em; --display-tracking-xl:-0.04em; }</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/counter-rolls/moment.js">
+<style>
+  /* the lit ground on this dark page: the app's own near-black, warmed by its red */
+  /* the printed greys read under 7:1 as body text: one step lighter on the dark ground, darker on the light band */
+  :root { --p-muted: #a3a3a5; --p-inv-muted: #48484a; }
+  :root { --ground-bg: #170d10; --ground-surface: #2a1218; --ground-ink: #f2f2f0; --ground-muted: #a9a3a4; --ground-accent: #e11d2e; }
+  .nav__logo img { width: 28px; height: 28px; }
+
+  /* hero: the app's window over a red-lit ground, cut by the frame */
+  .hero__art { background:
+      radial-gradient(65% 55% at 85% 8%, rgb(225 29 46 / .42), transparent 70%),
+      radial-gradient(60% 60% at 10% 100%, rgb(225 29 46 / .18), transparent 70%),
+      var(--ground-bg); }
+  .shot-win { border-radius: 12px; overflow: hidden; background: #0a0a0c;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .10), 0 40px 80px -30px rgb(0 0 0 / .9); }
+  .shot-win__bar { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 14px;
+    font: 500 12px/1 var(--font-text); color: #a9a9ab; background: #121216; border-bottom: 1px solid rgb(255 255 255 / .06); }
+  .shot-win__bar img { width: 16px; height: 16px; }
+  .shot-win > img { display: block; width: 100%; height: auto; max-width: none; }
+  .hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; }
+  .note { background: #f2f2f0; color: #16161a; border-radius: 12px; padding: 14px 16px;
+    box-shadow: 0 20px 40px -20px rgb(0 0 0 / .8); font: 400 13px/1.35 var(--font-text); }
+  .note__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .note__row h3 { font: 600 14px/1.2 var(--font-text); letter-spacing: 0; margin: 0; }
+  .note__chip { font: 500 11px/1 var(--font-text); padding: 5px 8px; border-radius: 999px; background: #fde4e6; color: #b3121f; }
+  .note__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid rgb(0 0 0 / .07); color: #3d3d42; }
+  .note__line i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    background: #fde4e6; color: #b3121f; font: 700 12px/1 var(--font-text); font-style: normal; }
+  .note__line b { font-weight: 600; color: #16161a; }
+  .hero__proof { font-size: var(--t-small); color: var(--muted); }
+  @media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 270px; } }
+
+  /* a real screenshot as the section's frame, cut at its foot */
+  .shot { position: relative; overflow: hidden; border-radius: var(--r-lg); margin-top: var(--s-7);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .08); background: #0a0a0c; }
+  .shot > img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; }
+  #viewer .shot { height: min(560px, 62vh); }
+  #events .shot { height: min(440px, 48vh); box-shadow: 0 0 0 1px rgb(0 0 0 / .1), 0 30px 60px -30px rgb(0 0 0 / .5); }
+  #events .shot > img { object-position: 50% 52%; }
+
+  /* screenshots inside the card panels and split frames: true size at the corner, cut by the edges */
+  .stage > img.shot-at { border-radius: 10px; box-shadow: 0 0 0 1px rgb(255 255 255 / .10), 0 24px 48px -24px rgb(0 0 0 / .9); }
+  #features .panel { --p-h: 300px; }
+  .fmt { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: flex-start; gap: 10px; padding: 32px; z-index: 1; }
+  .fmt span { font: 500 15px/1 var(--font-mono); padding: 10px 14px; border-radius: 8px; color: var(--ink);
+    background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+  .fmt span.is-key { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+
+  /* download cards */
+  .dl-card { display: grid; gap: var(--s-4); align-content: start; }
+  .dl-card .t-mono { font: 400 13px/1.4 var(--font-mono); color: var(--muted); }
+  .dl-card .btn { justify-self: start; margin-top: var(--s-2); }
+  .dl-note { margin-top: var(--s-7); max-width: 64ch; }
+
+  /* meet the developer: a GitHub-style profile card */
+  .dev-card { display: grid; gap: var(--s-6); align-content: start; padding: var(--s-7); border-radius: var(--r-lg);
+    color: var(--ink); text-decoration: none; background:
+      radial-gradient(80% 70% at 100% 0%, rgb(225 29 46 / .22), transparent 70%), var(--ground-bg);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
+  .dev-card { transition: transform 200ms cubic-bezier(.2,.7,.2,1), box-shadow 200ms; }
+  .dev-card:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), 0 24px 48px -28px rgb(225 29 46 / .5); }
+  .dev-card__head { display: flex; align-items: center; gap: var(--s-5); }
+  .dev-card__avatar { width: 88px; height: 88px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    font: 600 26px/1 var(--font-display); letter-spacing: -0.02em; color: #fff;
+    background: linear-gradient(140deg, #e11d2e, #6d0a14); box-shadow: 0 0 0 4px rgb(255 255 255 / .06); }
+  .dev-card__name { font: var(--display-weight) 28px/1.15 var(--font-display); letter-spacing: -0.02em; }
+  .dev-card__handle { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; color: var(--muted); font: 400 15px/1 var(--font-mono); }
+  .dev-card__repo { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-5); border-radius: var(--r-md);
+    background: rgb(0 0 0 / .35); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07); }
+  .dev-card__repo img { border-radius: 8px; flex: none; }
+  .dev-card__repo-name { font: 500 15px/1.3 var(--font-mono); }
+  .dev-card__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+  .dev-card__facts div { border-top: 1px solid rgb(255 255 255 / .12); padding-top: var(--s-3); }
+  .dev-card__facts dt { font-size: var(--t-small); color: var(--muted); }
+  .dev-card__facts dd { margin: 4px 0 0; padding: 0; text-align: left; font-weight: 500; }
+  .dev-links { display: flex; flex-wrap: wrap; gap: var(--s-6); margin-top: var(--s-3); }
+  .dev-card__tl ol { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; }
+  .dev-card__tl li { display: grid; grid-template-columns: 64px 64px minmax(0, 1fr); gap: var(--s-3); padding: 10px 0; border-top: 1px solid rgb(255 255 255 / .08); font-size: var(--t-small); }
+  .dev-card__tl li > span { display: block; }
+  .dev-card__tl .v { font: 500 13px/1.5 var(--font-mono); color: var(--ink); }
+  .dev-card__tl li:first-child .v { color: #ff4d5c; }
+  .dev-card__tl .d { color: var(--muted); }
+  .dev-links .link { display: inline-flex; align-items: center; gap: 8px; }
+  @media (max-width: 639px) { .dev-card { padding: var(--s-5); } .dev-card__avatar { width: 64px; height: 64px; font-size: 20px; } .dev-card__name { font-size: 22px; } }
+
+  /* the measured figures stacked beside the gallery */
+  .sp-stats { display: grid; gap: var(--s-5); margin-top: var(--s-7); }
+  .sp-stat { border-top: 1px solid var(--line); padding-top: var(--s-4); display: grid; gap: var(--s-2); }
+  .sp-stat .t-stat { line-height: 1.1; }
+
+  .speed-art { position: relative; overflow: hidden; border-radius: var(--r-lg); aspect-ratio: 5 / 4; background:
+      radial-gradient(70% 60% at 85% 10%, rgb(225 29 46 / .3), transparent 70%), var(--ground-bg); }
+  @media (max-width: 1023px) {
+    .speed-art { aspect-ratio: 2 / 1; margin-top: var(--s-6); }
+    .dl-art { display: none; }
+    #events .shot { height: 340px; }
+    .dl-note { margin-top: var(--s-5); }
+    .dev-card__tl li:nth-child(n+5) { display: none; }
+  }
+
+  /* short desktop screens (1024x768, 1280x800): tighter frames, the questions in two columns */
+  @media (min-width: 1024px) and (max-height: 820px) {
+    #viewer .shot { height: 46vh; }
+    #events .shot { height: 24vh; }
+    #faq .span-5 > p.muted { display: none; }
+    #faq .faq__item:last-child { display: none; }
+    #features .panel { --p-h: 250px; }
+    .sp-stats { gap: var(--s-4); margin-top: var(--s-5); }
+    .dl-note { margin-top: var(--s-5); }
+    #faq .grid > .span-5 { grid-column: 1 / -1; }
+    #faq .faq { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--g, 24px); margin-top: var(--s-6); }
+    .dev-card { gap: var(--s-4); padding: var(--s-6); }
+    .dev-card__repo { display: none; }
+    .dev-card__tl li:nth-child(n+5) { display: none; }
+  }
+
+  @media (min-width: 640px) and (max-width: 1023px) { #download .dl-card { grid-column: span 6; } }
+  /* the name in the close: room for Host Grotesk's tall capitals, nine letters inside the wrap */
+  .close__word { line-height: 1.08; font-size: clamp(56px, 13.2vw, 196px); }
+  @media (max-width: 639px) { .close__word { font-size: clamp(48px, 16vw, 80px); } }
+
+  /* download: the app icon on the lit ground */
+  .dl-art { display: grid; place-items: center; align-content: center; gap: var(--s-2); padding: var(--s-7); border-radius: var(--r-lg);
+    text-align: center; background: radial-gradient(70% 60% at 50% 30%, rgb(225 29 46 / .35), transparent 70%), var(--ground-bg); }
+  .dl-art img { width: 132px; height: 132px; margin-bottom: var(--s-4); filter: drop-shadow(0 24px 32px rgb(0 0 0 / .6)); }
+  .dl-art__name { font: var(--display-weight) 24px/1.2 var(--font-display); letter-spacing: -0.02em; }
+  .dl-art .t-small { color: var(--muted); }
+  @media (max-width: 1023px) { .dl-art { grid-column: 1 / -1; } }
+  @media (min-width: 1024px) and (max-width: 1279px) { #events .shot { height: min(380px, 30vh); } }
+  @media (max-width: 639px) {
+    .nav:not(.is-open) .nav__actions { display: none; }
+    .nav:not(.is-open) .nav__actions + .nav__toggle { margin-left: auto; }
+    #features .panel { --p-h: 200px; }
+    #viewer .shot { height: 440px; }
+    #events .shot { height: 220px; }
+    #features .panel { --p-h: 180px; }
+    #developer > .wrap > .grid { display: contents; }
+    .dl-card p { display: none; }
+    #faq .span-5 > p { display: none; }
+    #faq .faq__item:last-child { display: none; }
+    #download .dl-note { display: none; }
+    #download h2 .muted { display: none; }
+    #download .dl-card { gap: var(--s-3); }
+    #privacy .frame--split { --ratio: 64%; }
+  }
+</style>
+</head>
+<body>
+<!-- type: software (site-kind software, page type software)
+     deal: hero collage, nav nav-mega, close close-word, footer footer-dark, rhythm dark-band (#events on .ground-inverse),
+           buttons arrow, mark arc (replaced by the client's own floppy-disk icon), palette from the client's colours (start.mjs brand),
+           type host (Host Grotesk + JetBrains Mono); no shader effect: the app's own screenshots carry every frame
+     moments: counter-rolls in #speed (the three measured figures from the README)
+     screenshots: DiskFrame 1.6.0 over a generated sample library (no personal files) -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><img src="img/icon-96.webp" alt="" width="28" height="28">DiskFrame</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#features">Features <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Gallery</p>
+              <a href="#viewer">Viewer<span>Photos and videos full screen</span></a>
+              <a href="#features">Search<span>By name, date, camera or place</span></a>
+              <a href="#features">Formats<span>HEIC, HEVC, ProRes, MKV</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Places and trips</p>
+              <a href="#places">Map<span>Every photo where it was taken</span></a>
+              <a href="#events">Trips<span>Found from dates and places</span></a>
+              <a href="#speed">Speed<span>Tested on 40,000 files</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="#features">
+              <div class="panel"><img class="frame__img" src="img/card-music.webp" alt="DiskFrame playing a song with its album cover" loading="lazy"></div>
+              <span class="t-card">New in 1.6.0</span>
+              <span class="t-small muted">Music with album covers</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#privacy">Privacy</a></div>
+      <div class="nav__item"><a class="nav__link" href="#download">Versions</a></div>
+      <div class="nav__item"><a class="nav__link" href="#developer">Developer</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" data-dl="setup" href="https://github.com/NSBforever/DiskFrame-releases/releases/latest">Download for Windows</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">Photo and video gallery for drives on Windows</h1>
+        <p class="hero__lead">Plug in a drive and see every photo, video and song on it by month and place. Nothing is copied or uploaded, and HEIC and 4K HEVC play without codec packs.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" data-dl="setup" href="https://github.com/NSBforever/DiskFrame-releases/releases/latest">Download for Windows<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--secondary" href="#features">See the features</a>
+        </div>
+        <p class="hero__proof">Version <span data-dl-version>1.6.0</span> · <span data-dl-size="setup">290 MB</span> · Windows 10 and 11, 64-bit</p>
+      </div>
+      <div class="hero__art span-6 start-7" role="img" aria-label="DiskFrame's gallery of a drive grouped by month, with a card listing 359 files indexed and 7 trips found">
+        <div class="ly-piece ly-piece--main shot-win" aria-hidden="true">
+          <div class="shot-win__bar"><img src="img/icon-64.png" alt="">DiskFrame · C: · All files</div>
+          <img src="img/hero-gallery.webp" alt="" width="1184" height="1275" fetchpriority="high">
+        </div>
+        <div class="ly-piece ly-piece--note note" aria-hidden="true" data-ly-steps="700">
+          <div class="note__row"><h3>USB drive plugged in</h3><span class="note__chip" data-step data-step-at="4">Ready</span></div>
+          <div class="note__line" data-step><i>✓</i><span><b>359 files</b> laid out by month</span></div>
+          <div class="note__line" data-step><i>✓</i><span><b>7 trips</b> found from dates and places</span></div>
+          <div class="note__line" data-step><i>✓</i><span>Nothing copied, nothing uploaded</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="viewer" aria-labelledby="viewer-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="viewer-h" class="span-5">A full-screen viewer for photos and videos</h2>
+        <p class="span-6 start-7 muted">Arrow keys step through a month. Zoom, rotate, mark a favourite or send a file to the Recycle Bin, with its date, size and place along the foot.</p>
+      </div>
+      <div class="shot"><img src="img/viewer.webp" alt="DiskFrame's viewer showing a beach photo at sunset with zoom, rotate, favourite and delete buttons" width="1600" height="1000" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section class="section g2" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">Search, play and tidy a drive. <span class="muted">Photos, videos and music in one place.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row span-6">
+            <h3>Searches by name, date or place</h3>
+            <p>Type a town, camera:iphone or date:2025 and the grid narrows as you type.</p>
+            <div class="panel panel--flush">
+              <div class="stage stage--fade-br"><img class="shot-at at-corner" style="--ax:32px;--ay:32px;width:1100px" src="img/search.webp" alt="Search for Iceland showing the 27 photos from September 2025" loading="lazy"></div>
+            </div>
+          </article>
+          <article class="card card--row span-6">
+            <h3>Plays your music</h3>
+            <p>Album covers, artist and year come from each file's own tags.</p>
+            <div class="panel panel--flush">
+              <div class="stage stage--fade-b"><img class="shot-at at-rise" style="--ax:calc(50% - 150px);--ay:28px;width:300px" src="img/card-music.webp" alt="The song Polar Bloom playing with its aurora album cover" loading="lazy"></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row span-6">
+          <h3>Opens iPhone photos and video</h3>
+          <p>No codec packs to buy. Video plays through the built-in mpv player.</p>
+          <div class="panel panel--flush">
+            <div class="fmt" role="img" aria-label="Formats: HEIC, HEVC 4K, ProRes, MKV, AVI, WMV, FLAC and Opus"><span class="is-key">HEIC</span><span class="is-key">HEVC 4K</span><span>ProRes</span><span>MKV</span><span>AVI</span><span>WMV</span><span>FLAC</span><span>Opus</span></div>
+          </div>
+        </article>
+        <article class="card card--row span-6">
+          <h3>Deletes to the Recycle Bin</h3>
+          <p>Deleted files wait 30 days in DiskFrame Trash, where you can restore them.</p>
+          <div class="panel panel--flush">
+            <div class="stage stage--fade-br"><img class="shot-at at-corner" style="--ax:32px;--ay:32px;width:440px" src="img/card-trash.webp" alt="The Deleting files setting set to Move to Recycle Bin" loading="lazy"></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="places" aria-labelledby="places-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-5">
+          <h2 id="places-h">Your photos on a world map</h2>
+          <p class="t-lead">DiskFrame reads the location your camera saved in each photo and pins it on the map. Click a pin to open what was taken there.</p>
+          <p><a class="link" href="#events">See the trips it finds</a></p>
+        </div>
+        <div class="frame frame--split span-6 start-7">
+          <div class="stage stage--fade-br"><img class="shot-at at-corner" style="--ax:56px;--ay:56px;width:900px" src="img/map.webp" alt="DiskFrame's map with photo pins in Canada, Iceland, Greece, India, Japan, South Africa and Patagonia" loading="lazy"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="events" aria-labelledby="events-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="events-h" class="span-5">Trips found from your photos</h2>
+        <p class="span-6 start-7 muted">Photos taken away from home over a few days become a trip, with its dates and count. Keep the ones you want as collections.</p>
+      </div>
+      <div class="shot"><img src="img/events.webp" alt="DiskFrame's Events page with seven suggested trips, each with its dates and number of items" width="1600" height="1000"></div>
+      <div class="grid" style="margin-top: var(--s-7)">
+        <div class="span-3"><p class="t-card">Trips</p><p class="t-small muted">From photo dates and places</p></div>
+        <div class="span-3"><p class="t-card">Places</p><p class="t-small muted">Grouped by where they were taken</p></div>
+        <div class="span-3"><p class="t-card">Collections</p><p class="t-small muted">Your own picks, kept together</p></div>
+        <div class="span-3"><p class="t-card">Suggestions</p><p class="t-small muted">Keep or dismiss each one</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="speed" aria-labelledby="speed-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <h2 id="speed-h">Fast on a drive with 40,000 files. <span class="muted">Before and after a profiling pass, on a Ryzen 7 laptop.</span></h2>
+          <div class="sp-stats" data-moment="counter-rolls">
+            <div class="sp-stat"><p class="t-stat">0.46 s</p><p class="t-small muted">from opening a drive to the first thumbnails, down from 6.9 s</p></div>
+            <div class="sp-stat"><p class="t-stat">67 ms</p><p class="t-small muted">median response to a scroll, down from 188 ms</p></div>
+            <div class="sp-stat"><p class="t-stat">87 ms</p><p class="t-small muted">longest pause while scrolling, down from 8.1 s</p></div>
+          </div>
+        </div>
+        <div class="speed-art span-6 start-7">
+          <div class="stage stage--fade-br"><img class="shot-at at-corner" style="--ax:56px;--ay:56px;width:1000px" src="img/gallery.webp" alt="A drive's photos laid out by month, from November 2026 back, with the year rail at the right" loading="lazy"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="privacy" aria-labelledby="privacy-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-5">
+          <h2 id="privacy-h">Your photos stay on your drives</h2>
+          <p class="t-lead">DiskFrame sends no usage data and no crash reports. Its one request online is the update check, which you can turn off in Settings.</p>
+          <ul class="stack-3 muted">
+            <li>Catalogue and thumbnails kept in %APPDATA%\diskframe</li>
+            <li>Updates signed and checked before they install</li>
+            <li>Runs in Electron's sandbox with a strict content policy</li>
+          </ul>
+        </div>
+        <div class="frame frame--split span-6 start-7">
+          <div class="stage stage--fade-br"><img class="shot-at at-corner" style="--ax:56px;--ay:56px;width:620px" src="img/privacy.webp" alt="DiskFrame's Privacy setting: this build does not send any usage data" loading="lazy"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="download" aria-labelledby="download-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="download-h">DiskFrame <span data-dl-version>1.6.0</span> for Windows. <span class="muted">Installer or portable app.</span></h2>
+      </div>
+      <div class="grid">
+        <div class="dl-art span-4" role="img" aria-label="The DiskFrame app icon, a red floppy disk"><img src="img/icon-180.png" alt="" width="180" height="180" loading="lazy"><p class="dl-art__name">DiskFrame <span data-dl-version>1.6.0</span></p><p class="t-small">Windows 10 and 11, 64-bit</p></div>
+        <article class="card dl-card span-4">
+          <h3>Installer</h3>
+          <p class="t-mono">diskframe-<span data-dl-version>1.6.0</span>-setup.exe · <span data-dl-size="setup">290 MB</span></p>
+          <p>Adds DiskFrame to the Start menu and installs each new version when you close the app.</p>
+          <a class="btn btn--primary" data-dl="setup" href="https://github.com/NSBforever/DiskFrame-releases/releases/latest">Download the installer</a>
+        </article>
+        <article class="card dl-card span-4">
+          <h3>Portable app</h3>
+          <p class="t-mono">diskframe <span data-dl-version>1.6.0</span>.exe · <span data-dl-size="portable">249 MB</span></p>
+          <p>Runs from any folder without installing. New versions are downloaded by hand.</p>
+          <a class="btn btn--secondary" data-dl="portable" href="https://github.com/NSBforever/DiskFrame-releases/releases/latest">Download the portable app</a>
+        </article>
+      </div>
+      <p class="dl-note t-small muted">The installer is not code-signed yet, so Windows SmartScreen may say “Windows protected your PC”. Choose More info, then Run anyway. <a class="link" href="https://github.com/NSBforever/DiskFrame-releases/releases">Read the release notes</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-5">
+          <h2 id="faq-h">Questions</h2>
+          <p class="muted">Something else? Open an issue on GitHub.</p>
+          <p><a class="link" href="https://github.com/NSBforever/DiskFrame-releases/issues">Ask on GitHub</a></p>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Does it copy or upload my photos?</h3><p>No. DiskFrame reads files where they are. Its catalogue and thumbnails live in %APPDATA%\diskframe, and upgrading or uninstalling leaves them in place.</p></div>
+          <div class="faq__item"><h3>Why does Windows warn me at install?</h3><p>The installer is not code-signed yet. When SmartScreen says “Windows protected your PC”, choose More info, then Run anyway.</p></div>
+          <div class="faq__item"><h3>Installer or portable app?</h3><p>The installer updates itself. The portable app runs without installing, and you download each new version yourself.</p></div>
+          <div class="faq__item"><h3>Which photo and video formats open?</h3><p>JPEG and HEIC photos; 4K HEVC, ProRes, MKV, AVI and WMV video; MP3, M4A, FLAC, WAV, AAC, OGG and Opus music. PDFs show as tiles without a preview.</p></div>
+          <div class="faq__item"><h3>Is there a Mac or Linux version?</h3><p>Not yet. DiskFrame finds drives, plays video and deletes files through Windows itself, so other systems need those parts rebuilt.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section g2m" id="developer" aria-labelledby="developer-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-5">
+          <p class="t-label muted">Meet the developer</p>
+          <h2 id="developer-h">The developer behind this gallery</h2>
+          <p class="t-lead">I'm Sai Baba Nagi Reddy, and I make DiskFrame on my own. Nine versions have shipped since 1.0.0 on 3 November 2026, each on GitHub with its release notes.</p>
+          <p class="muted">Found a bug, or want a feature? Open an issue on GitHub.</p>
+          <div class="dev-links">
+        <a class="link" href="https://github.com/NSBforever"><svg class="gh" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a>
+        <a class="link" href="https://www.linkedin.com/in/sai-baba-nagi-reddy-02257836a/">LinkedIn</a>
+        <a class="link" href="https://www.instagram.com/nsbforever_7/"><img src="assets/icons/instagram.svg" alt="" width="18" height="18">Instagram</a>
+      </div>
+        </div>
+        <a class="dev-card span-6 start-7" href="https://github.com/NSBforever" aria-label="NSBforever on GitHub">
+          <div class="dev-card__head">
+            <span class="dev-card__avatar" aria-hidden="true">NSB</span>
+            <div><p class="dev-card__name">Sai Baba Nagi Reddy</p><p class="dev-card__handle"><svg class="gh" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>@NSBforever</p></div>
+          </div>
+          <div class="dev-card__repo">
+            <img src="img/icon-96.webp" alt="" width="40" height="40">
+            <div><p class="dev-card__repo-name">NSBforever / DiskFrame-releases</p><p class="t-small muted">Downloads, release notes and issues for DiskFrame</p></div>
+          </div>
+          <div class="dev-card__tl">
+            <p class="t-small muted">Release history, 2026</p>
+            <ol>
+              <li><span class="v">1.6.0</span><span class="d">Dec 9</span><span>Music, Recycle Bin, signed updates</span></li>
+              <li><span class="v">1.5.0</span><span class="d">Nov 19</span><span>All Drives, Places and Trips</span></li>
+              <li><span class="v">1.4.0</span><span class="d">Nov 18</span><span>Events and dates you can trust</span></li>
+              <li><span class="v">1.3.0</span><span class="d">Nov 17</span><span>Smooth gallery and map</span></li>
+              <li><span class="v">1.1.0</span><span class="d">Nov 5</span><span>Updates that install themselves</span></li>
+              <li><span class="v">1.0.0</span><span class="d">Nov 3</span><span>First release</span></li>
+            </ol>
+          </div>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer closing footer--dark ground-inverse g2m" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Your drives, as a gallery</h2><p class="t-lead">Version <span data-dl-version>1.6.0</span> for Windows 10 and 11, 64-bit.</p></div>
+        <a class="btn btn--primary" data-dl="setup" href="https://github.com/NSBforever/DiskFrame-releases/releases/latest">Download for Windows<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">DiskFrame</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><img src="img/icon-96.webp" alt="" width="28" height="28">DiskFrame</a>
+          <p class="footer__lede">Photo and video gallery for drives on Windows.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Features</h3><ul><li><a href="#viewer">Viewer</a></li><li><a href="#features">Search and music</a></li><li><a href="#places">Map</a></li><li><a href="#events">Trips</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Versions</h3><ul><li><a href="#download">Installer</a></li><li><a href="#download">Portable app</a></li><li><a href="https://github.com/NSBforever/DiskFrame-releases/releases">Release notes</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="#faq">Questions</a></li><li><a href="#privacy">Privacy</a></li><li><a href="https://github.com/NSBforever/DiskFrame-releases/issues">Report an issue</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Maker</h3><ul><li><a href="https://github.com/NSBforever">GitHub</a></li><li><a href="https://www.linkedin.com/in/sai-baba-nagi-reddy-02257836a/">LinkedIn</a></li><li><a href="https://www.instagram.com/nsbforever_7/">Instagram</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 NSB</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="download.js"></script>
+</body>
+</html>
