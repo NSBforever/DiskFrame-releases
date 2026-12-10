@@ -156,6 +156,7 @@
   .dl-art { display: grid; place-items: center; align-content: center; gap: var(--s-2); padding: var(--s-7); border-radius: var(--r-lg);
     text-align: center; background: radial-gradient(70% 60% at 50% 30%, rgb(225 29 46 / .35), transparent 70%), var(--ground-bg); }
   .dl-art img { width: 132px; height: 132px; margin-bottom: var(--s-4); filter: drop-shadow(0 24px 32px rgb(0 0 0 / .6)); }
+  .dl-art__count { font: 500 13px/1.5 var(--font-mono); color: #ff4d5c; }
   .dl-art__name { font: var(--display-weight) 24px/1.2 var(--font-display); letter-spacing: -0.02em; }
   .dl-art .t-small { color: var(--muted); }
   @media (max-width: 1023px) { .dl-art { grid-column: 1 / -1; } }
@@ -239,7 +240,7 @@
           <a class="btn btn--primary" data-dl="setup" href="https://github.com/NSBforever/DiskFrame-releases/releases/latest">Download for Windows<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           <a class="btn btn--secondary" href="#features">See the features</a>
         </div>
-        <p class="hero__proof">Version <span data-dl-version>1.6.1</span> · <span data-dl-size="setup">290 MB</span> · Windows 10 and 11, 64-bit</p>
+        <p class="hero__proof">Version <span data-dl-version>1.6.1</span> · <span data-dl-size="setup">290 MB</span> · <span data-downloads>68</span> downloads · Windows 10 and 11, 64-bit</p>
       </div>
       <div class="hero__art span-6 start-7" role="img" aria-label="DiskFrame's gallery of a drive grouped by month, with a card listing 359 files indexed and 7 trips found">
         <div class="ly-piece ly-piece--main shot-win" aria-hidden="true">
@@ -382,7 +383,7 @@
         <h2 id="download-h">DiskFrame <span data-dl-version>1.6.1</span> for Windows. <span class="muted">Installer or portable app.</span></h2>
       </div>
       <div class="grid">
-        <div class="dl-art span-4" role="img" aria-label="The DiskFrame app icon, a red floppy disk"><img src="img/icon-180.png" alt="" width="180" height="180" loading="lazy"><p class="dl-art__name">DiskFrame <span data-dl-version>1.6.1</span></p><p class="t-small">Windows 10 and 11, 64-bit</p></div>
+        <div class="dl-art span-4" role="img" aria-label="The DiskFrame app icon, a red floppy disk"><img src="img/icon-180.png" alt="" width="180" height="180" loading="lazy"><p class="dl-art__name">DiskFrame <span data-dl-version>1.6.1</span></p><p class="dl-art__count"><span data-downloads>68</span> downloads</p><p class="t-small">Windows 10 and 11, 64-bit</p></div>
         <article class="card dl-card span-4">
           <h3>Installer</h3>
           <p class="t-mono"><span data-dl-name="setup">diskframe-1.6.1-setup.exe</span> · <span data-dl-size="setup">290 MB</span></p>

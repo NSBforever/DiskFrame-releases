@@ -1,6 +1,6 @@
 // node website/download.test.mjs
 import assert from 'node:assert/strict'
-import { pickAssets, mb, headline, mergeHistory, countVersions } from './download.js'
+import { pickAssets, mb, headline, mergeHistory, countVersions, countDownloads } from './download.js'
 
 const url = (n) => `https://github.com/NSBforever/DiskFrame-releases/releases/download/v1.6.0/${encodeURIComponent(n)}`
 const rel = {
@@ -38,4 +38,11 @@ assert.equal(countVersions(gh), 11) // 8 earlier + 1.6.0, 1.6.1, 2.4.0; the beta
 assert.equal(countVersions([]), 8)
 assert.equal(headline({ name: 'DiskFrame 2.4.0: Faster search', body: '' }), 'Faster search')
 assert.deepEqual(mergeHistory([], [{ tag_name: 'v1.10.0', published_at: '2027-01-01T00:00:00Z' }, { tag_name: 'v1.9.0', published_at: '2026-12-31T00:00:00Z' }]).map((r) => r.v), ['1.10.0', '1.9.0'])
+// downloads: installers and portables only, plus the 58 from the source repo
+const dl = (name, download_count) => ({ name, download_count, browser_download_url: url(name) })
+assert.equal(countDownloads([]), 58)
+assert.equal(countDownloads([
+  { tag_name: 'v2.4.0', assets: [dl('diskframe-2.4.0-setup.exe', 100), dl('diskframe.2.4.0.exe', 20), dl('latest.yml', 900), dl('diskframe-2.4.0-setup.exe.blockmap', 50)] },
+  { tag_name: 'v2.5.0', draft: true, assets: [dl('diskframe-2.5.0-setup.exe', 7)] }
+]), 178)
 console.log('download.js: all checks pass')
