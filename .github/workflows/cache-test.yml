@@ -1,0 +1,65 @@
+name: Cache hand-over test
+# Test branch only. Fake files of a real release's size and names; no secrets.
+on:
+  push:
+    branches: [rehearsal/signing]
+permissions: {}
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    outputs:
+      files: ${{ steps.files.outputs.key }}
+      sums: ${{ steps.files.outputs.sums }}
+    steps:
+      - id: files
+        shell: bash
+        run: |
+          mkdir -p dist/win-unpacked; echo no > dist/win-unpacked/other.exe
+          head -c 254405602 /dev/urandom > dist/diskframe-9.9.9-setup.exe
+          head -c 266998 /dev/urandom > dist/diskframe-9.9.9-setup.exe.blockmap
+          head -c 225503075 /dev/urandom > "dist/diskframe 9.9.9.exe"
+          echo "version: 9.9.9" > dist/latest.yml
+          echo "key=release-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+          echo "sums=$(cd dist && cat diskframe* latest.yml | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.files.outputs.key }}
+          enableCrossOsArchive: true
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ needs.build.outputs.files }}
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
+      - env:
+          SUMS: ${{ needs.build.outputs.sums }}
+        run: |
+          find dist -type f -printf '%s %p\n'
+          got="$(cd dist && cat diskframe* latest.yml | sha256sum | cut -d' ' -f1)"
+          [ "$(find dist -type f | wc -l)" = 4 ] && [ "$got" = "$SUMS" ] && echo "SAME FILES $got"
+  missing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: r
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: release-does-not-exist
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+          path: dist/latest.yml
+      - run: '[ "${{ steps.r.outcome }}" = failure ] && echo "A MISSING CACHE STOPS THE JOB"'
