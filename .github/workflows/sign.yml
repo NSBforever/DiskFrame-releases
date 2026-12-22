@@ -1,0 +1,120 @@
+name: Sign release
+
+# DiskFrame is built in its private source repository, which puts an unsigned
+# draft release here. This workflow signs the update after the owner approves
+# it, and checks the public files again once the release is published.
+#
+# The signing key is a secret of the protected `release` environment: only this
+# file on `main` can use it, and only after the owner's approval. Nothing is
+# checked out or installed, and the script is written here rather than in a
+# file of its own, because the token that uploads drafts can write files in
+# this repository but cannot change workflows.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The draft's tag, for example v1.9.0
+        required: true
+      sha512:
+        description: The installer's SHA-512, copied from the build's summary
+        required: true
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency:
+  group: sign-${{ inputs.tag || github.event.release.tag_name }}
+
+jobs:
+  sign:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write # read the draft and replace its latest.yml
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Download the draft
+        run: |
+          [[ "$TAG" =~ ^(v[0-9]+\.[0-9]+\.[0-9]+|rehearsal-[0-9]+)$ ]] || { echo "::error::Not a release tag"; exit 1; }
+          [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ] || { echo "::error::$TAG is not a draft. Published releases are never changed."; exit 1; }
+          gh release download "$TAG" --dir files
+      - name: Check and sign
+        shell: node {0}
+        env:
+          MODE: sign
+          EXPECTED_SHA512: ${{ inputs.sha512 }}
+          DF_UPDATE_SIGNING_KEY: ${{ secrets.DF_UPDATE_SIGNING_KEY }}
+        run: &check |
+          const fs = require('node:fs')
+          const crypto = require('node:crypto')
+          const { TAG, MODE, EXPECTED_SHA512, DF_UPDATE_SIGNING_KEY } = process.env
+          const fail = (why) => { console.log(`::error::${why}`); process.exit(1) }
+
+          // The public keys built into DiskFrame (updateSignature.ts): signing, then recovery.
+          const KEYS = [
+            'MCowBQYDK2VwAyEAMULcy66Jet++tM3yBFcH2Tsq1IXAB1g9MEiCwpp0YLw=',
+            'MCowBQYDK2VwAyEAiHNuA2KQiA5dZtwnOZ5WDHuuVaybS0GaqMa2FKcxTEw=',
+          ]
+
+          const yml = fs.readFileSync('files/latest.yml', 'utf8')
+          const field = (k) => new RegExp(`^${k}:\\s*'?([^'\\r\\n]+)'?\\s*$`, 'm').exec(yml)?.[1]
+          const version = field('version') ?? ''
+          if (!/^\d+\.\d+\.\d+$/.test(version)) fail(`latest.yml has no usable version: ${version}`)
+          if (TAG !== `v${version}` && !(MODE === 'sign' && TAG.startsWith('rehearsal-')))
+            fail(`The tag is ${TAG} but the files are for ${version}`)
+
+          // Exactly the four release files, so nothing else can be published by accident.
+          const setup = `diskframe-${version}-setup.exe`
+          const want = [setup, `${setup}.blockmap`, `diskframe.${version}.exe`, 'latest.yml'].sort()
+          const have = fs.readdirSync('files').sort()
+          if (have.join() !== want.join()) fail(`Expected ${want.join(', ')} but found ${have.join(', ')}`)
+          for (const f of have) if (fs.statSync(`files/${f}`).size === 0) fail(`${f} is empty`)
+
+          const sha512 = crypto.createHash('sha512').update(fs.readFileSync(`files/${setup}`)).digest('base64')
+          if (field('path') !== setup) fail(`latest.yml points at ${field('path')}`)
+          if (field('sha512') !== sha512) fail('latest.yml does not describe this installer (sha512)')
+          if (Number(/^\s+size:\s*(\d+)/m.exec(yml)?.[1]) !== fs.statSync(`files/${setup}`).size)
+            fail('latest.yml does not describe this installer (size)')
+
+          const message = Buffer.from(`DiskFrame update\nversion ${version}\nsha512 ${sha512}\n`)
+          const trusted = (sig) => /^[A-Za-z0-9+/]{86}==$/.test(sig ?? '') && KEYS.some((k) => crypto.verify(null, message,
+            crypto.createPublicKey({ key: Buffer.from(k, 'base64'), format: 'der', type: 'spki' }), Buffer.from(sig, 'base64')))
+
+          if (MODE === 'sign') {
+            if (EXPECTED_SHA512?.trim() !== sha512) fail('This is not the installer the build reported (sha512)')
+            if (!DF_UPDATE_SIGNING_KEY?.trim()) fail('DF_UPDATE_SIGNING_KEY is not set in the release environment')
+            const sig = crypto.sign(null, message, crypto.createPrivateKey(DF_UPDATE_SIGNING_KEY)).toString('base64')
+            if (!trusted(sig)) fail('This key is not one DiskFrame trusts: installed copies would refuse the update')
+            const kept = yml.split(/\r?\n/).filter((l) => l !== '' && !l.startsWith('diskframeSignature:'))
+            fs.writeFileSync('files/latest.yml', [...kept, `diskframeSignature: ${sig}`, ''].join('\n'))
+          } else if (!trusted(field('diskframeSignature'))) fail('The published update has no valid DiskFrame signature')
+
+          console.log(`DiskFrame ${version}: files complete, checksum and signature valid`)
+          console.log(`sha512 ${sha512}`)
+      - name: Put the signature on the draft
+        run: gh release upload "$TAG" files/latest.yml --clobber
+
+  published:
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - name: Download what users get
+        run: gh release download "$TAG" --dir files
+      - name: Check it
+        shell: node {0}
+        env:
+          MODE: check
+        run: *check
