@@ -31,7 +31,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: release
+    environment: release-rehearsal
     permissions:
       contents: write # read the draft and replace its latest.yml
     env:
@@ -58,7 +58,7 @@ jobs:
 
           // The public keys built into DiskFrame (updateSignature.ts): signing, then recovery.
           const KEYS = [
-            'MCowBQYDK2VwAyEAMULcy66Jet++tM3yBFcH2Tsq1IXAB1g9MEiCwpp0YLw=',
+            'MCowBQYDK2VwAyEA+IBxDOdeFkV5BMhTudFkl1cZpjOmyY6Z3rcSibsqgWI=',
             'MCowBQYDK2VwAyEAiHNuA2KQiA5dZtwnOZ5WDHuuVaybS0GaqMa2FKcxTEw=',
           ]
 
