@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DiskFrame privacy policy</title>
+<meta name="description" content="What DiskFrame keeps on your PC, when it connects to the internet, and what it sends.">
+<link rel="icon" href="img/icon-64.png" type="image/png">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="canonical" href="https://nsbforever.github.io/DiskFrame-releases/privacy.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<style>:root { --p-bg:#0a0a0c; --p-surface:#131318; --p-ink:#f2f2f0; --p-muted:#878788; --p-accent:#e11d2e; --p-accent-ink:#ffffff; --p-action:#e11d2e; --p-action-ink:#ffffff; --p-inv-bg:#f2f2f0; --p-inv-surface:#dfdfde; --p-inv-ink:#0a0a0c; --p-inv-muted:#575758; --p-inv-accent:#e11d2e; --p-inv-accent-ink:#ffffff; --p-inv-action:#e11d2e; --p-inv-action-ink:#ffffff; --font-display:"Host Grotesk", system-ui, sans-serif; --font-text:"Host Grotesk", system-ui, sans-serif; --font-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; --display-weight:500; --display-tracking:-0.035em; --display-tracking-xl:-0.04em; }</style>
+<style>
+  :root { --p-muted: #a3a3a5; }
+  .policy { max-width: 720px; margin: 0 auto; padding: 32px 20px 96px; }
+  .policy h1 { font-size: clamp(34px, 6vw, 52px); margin: 48px 0 20px; }
+  .policy h2 { font-size: 26px; margin: 48px 0 12px; }
+  .policy h3 { font-size: 19px; margin: 0 0 6px; }
+  .policy p, .policy li { line-height: 1.6; margin: 0 0 12px; overflow-wrap: anywhere; }
+  .policy ul { padding-left: 20px; list-style: disc; }
+  .policy .net { border-top: 1px solid rgb(255 255 255 / .14); padding: 18px 0 8px; }
+  .policy .net p { color: var(--muted); }
+  .policy .net b { color: var(--ink); font-weight: 500; }
+  .policy code { font: 400 .9em/1.4 var(--font-mono); }
+  .policy a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .policy .home { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; text-decoration: none; }
+</style>
+</head>
+<body>
+<main class="policy">
+<a class="home" href="./"><img src="img/icon-96.webp" alt="" width="28" height="28">DiskFrame</a>
+<h1>Privacy policy</h1>
+<p><strong>Effective date:</strong> 22 December 2026<br />
+<strong>Applies to:</strong> DiskFrame for Windows, the direct download and the Microsoft
+Store edition, version 1.8.0 and later.</p>
+<h2>The short version</h2>
+<p>DiskFrame is a photo and video browser that runs on your PC. Your photos,
+videos, file names, folder paths, thumbnails, locations and library stay on
+your PC. DiskFrame has no accounts and no servers of its own. It connects to
+the internet only for the things listed below, and analytics only if you say
+yes.</p>
+<h2>What stays on your PC</h2>
+<ul>
+<li>The library DiskFrame builds (file list, dates, sizes, GPS places, favourites,
+  collections, saved scans, settings) and the thumbnails it makes. They are in
+  your Windows profile (<code>%APPDATA%\diskframe</code>, or a private folder of the Store
+  edition) and are deleted when you remove them or uninstall the Store edition.</li>
+<li>The photos and videos themselves. DiskFrame reads them where they are; it
+  never uploads, copies elsewhere, or changes them unless you ask it to (copy,
+  move, delete).</li>
+<li>Place names come from a city list built into the app, not from an online
+  lookup.</li>
+</ul>
+<h2>When DiskFrame connects to the internet</h2>
+<div class="net"><h3>Update check (direct download only)</h3><p><b>When:</b> At start and every few hours, unless you turn automatic updates off</p><p><b>What is sent:</b> A request to GitHub (<code>api.github.com</code>, <code>github.com</code>) for the latest release. Like any website, GitHub sees your IP address. Nothing about your files. The Store edition is updated by the Microsoft Store and does not do this</p></div>
+<div class="net"><h3>What's New / Update History</h3><p><b>When:</b> When you open it</p><p><b>What is sent:</b> A request to GitHub for the release notes. GitHub sees your IP address</p></div>
+<div class="net"><h3>Map</h3><p><b>When:</b> When you open the flat map</p><p><b>What is sent:</b> Map tile requests to OpenStreetMap (<code>tile.openstreetmap.org</code>). Like any website, OpenStreetMap sees your IP address and which map area is shown. Photos and their coordinates are not sent</p></div>
+<div class="net"><h3>Google Calendar (optional)</h3><p><b>When:</b> Only if you connect it in Settings</p><p><b>What is sent:</b> You sign in on Google's own page. DiskFrame then reads your own calendar events, read-only (<code>calendar.events.owned.readonly</code>), to name Events. The sign-in token is encrypted with Windows (DPAPI) on your PC; events are cached in your local library. Disconnect in Settings at any time; you can also remove access in your Google account</p></div>
+<div class="net"><h3>Usage statistics (optional)</h3><p><b>When:</b> Only after you say yes in Settings → Privacy</p><p><b>What is sent:</b> See below</p></div>
+<div class="net"><h3>Crash summaries (optional, asked separately)</h3><p><b>When:</b> Only after you say yes</p><p><b>What is sent:</b> See below</p></div>
+<div class="net"><h3>Links you click</h3><p><b>When:</b> When you click them (Report an issue, Buy me a coffee, Show on Google Maps)</p><p><b>What is sent:</b> They open in your web browser, and that site's own privacy policy applies. Show on Google Maps puts that photo's or video's location in the link, so Google receives it</p></div>
+<h2>Usage statistics and crash summaries (opt-in)</h2>
+<p>Off unless you turn them on. If you do, DiskFrame sends, to PostHog in the EU
+(<code>eu.i.posthog.com</code>), only these events:</p>
+<ul>
+<li><code>app_started</code>: app version and Windows version;</li>
+<li><code>update_installed</code>: the version you came from and went to;</li>
+<li><code>feature_used</code>: the name of a feature from a fixed list (for example
+  "map_opened", "search_used"), never what you opened;</li>
+<li><code>crash</code> (only with the separate crash yes): app version, which part of the
+  app stopped (from a fixed list), the reason (from a fixed list) and the exit
+  code.</li>
+</ul>
+<p>Each event carries a random install ID made when you say yes. It is not linked
+to your name, email, Microsoft account or hardware, and you can reset it in
+Settings → Privacy. PostHog is told not to look up a location from your IP
+address and not to build a person profile. File names, paths, photos,
+thumbnails, GPS coordinates and calendar details can never be part of an
+event: the app only sends fields that match a fixed format.</p>
+<p>Turn either off at any time in Settings → Privacy; nothing more is sent.</p>
+<h2>Children</h2>
+<p>DiskFrame is not directed at children.</p>
+<h2>Changes</h2>
+<p>A change to what DiskFrame sends is listed in that version's release notes and
+in this policy, with a new effective date.</p>
+<h2>Contact</h2>
+<p>Questions about this policy? <a href="https://github.com/NSBforever/DiskFrame-releases/issues">Open an issue on GitHub</a>. Issues are public, so do not include personal information.</p>
+</main>
+</body>
+</html>
