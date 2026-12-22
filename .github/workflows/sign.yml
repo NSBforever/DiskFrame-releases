@@ -18,6 +18,9 @@ on:
       sha512:
         description: The installer's SHA-512, copied from the build's summary
         required: true
+      portable:
+        description: The portable app's SHA-512, copied from the build's summary
+        required: true
   release:
     types: [published]
 
@@ -41,19 +44,21 @@ jobs:
     steps:
       - name: Download the draft
         run: |
-          [[ "$TAG" =~ ^(v[0-9]+\.[0-9]+\.[0-9]+|rehearsal-[0-9]+)$ ]] || { echo "::error::Not a release tag"; exit 1; }
+          # Only real versions: a signed rehearsal would be an update installed copies accept.
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Not a release tag"; exit 1; }
           [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ] || { echo "::error::$TAG is not a draft. Published releases are never changed."; exit 1; }
           gh release download "$TAG" --dir files
       - name: Check and sign
         shell: node {0}
         env:
           MODE: sign
-          EXPECTED_SHA512: ${{ inputs.sha512 }}
+          EXPECTED_SETUP: ${{ inputs.sha512 }}
+          EXPECTED_PORTABLE: ${{ inputs.portable }}
           DF_UPDATE_SIGNING_KEY: ${{ secrets.DF_UPDATE_SIGNING_KEY }}
         run: &check |
           const fs = require('node:fs')
           const crypto = require('node:crypto')
-          const { TAG, MODE, EXPECTED_SHA512, DF_UPDATE_SIGNING_KEY } = process.env
+          const { TAG, MODE, EXPECTED_SETUP, EXPECTED_PORTABLE, DF_UPDATE_SIGNING_KEY } = process.env
           const fail = (why) => { console.log(`::error::${why}`); process.exit(1) }
 
           // The public keys built into DiskFrame (updateSignature.ts): signing, then recovery.
@@ -62,43 +67,45 @@ jobs:
             'MCowBQYDK2VwAyEAiHNuA2KQiA5dZtwnOZ5WDHuuVaybS0GaqMa2FKcxTEw=',
           ]
 
-          const yml = fs.readFileSync('files/latest.yml', 'utf8')
-          const field = (k) => new RegExp(`^${k}:\\s*'?([^'\\r\\n]+)'?\\s*$`, 'm').exec(yml)?.[1]
-          const version = field('version') ?? ''
-          if (!/^\d+\.\d+\.\d+$/.test(version)) fail(`latest.yml has no usable version: ${version}`)
-          if (TAG !== `v${version}` && !(MODE === 'sign' && TAG.startsWith('rehearsal-')))
-            fail(`The tag is ${TAG} but the files are for ${version}`)
+          const version = TAG.slice(1)
+          if (!/^v\d+\.\d+\.\d+$/.test(TAG)) fail(`Not a release tag: ${TAG}`)
 
           // Exactly the four release files, so nothing else can be published by accident.
           const setup = `diskframe-${version}-setup.exe`
-          const want = [setup, `${setup}.blockmap`, `diskframe.${version}.exe`, 'latest.yml'].sort()
+          const portable = `diskframe.${version}.exe`
+          const want = [setup, `${setup}.blockmap`, portable, 'latest.yml'].sort()
           const have = fs.readdirSync('files').sort()
           if (have.join() !== want.join()) fail(`Expected ${want.join(', ')} but found ${have.join(', ')}`)
           for (const f of have) if (fs.statSync(`files/${f}`).size === 0) fail(`${f} is empty`)
 
-          const sha512 = crypto.createHash('sha512').update(fs.readFileSync(`files/${setup}`)).digest('base64')
-          if (field('path') !== setup) fail(`latest.yml points at ${field('path')}`)
-          if (field('sha512') !== sha512) fail('latest.yml does not describe this installer (sha512)')
-          if (Number(/^\s+size:\s*(\d+)/m.exec(yml)?.[1]) !== fs.statSync(`files/${setup}`).size)
-            fail('latest.yml does not describe this installer (size)')
+          const hash = (f) => crypto.createHash('sha512').update(fs.readFileSync(`files/${f}`)).digest('base64')
+          const sha512 = hash(setup)
+          // Compared whole, so nothing else can hide in it: installed copies read it with a YAML parser.
+          const [, feed, signature] = /^([^]*\n)releaseDate: '[\dTZ:.-]+'\n(?:diskframeSignature: (\S+)\n)?$/
+            .exec(fs.readFileSync('files/latest.yml', 'utf8').replace(/\r\n/g, '\n')) ?? []
+          if (feed !== `version: ${version}\nfiles:\n  - url: ${setup}\n    sha512: ${sha512}\n    size: ${fs.statSync(`files/${setup}`).size}\npath: ${setup}\nsha512: ${sha512}\n`)
+            fail(`latest.yml does not describe this installer, or not as version ${version}`)
 
           const message = Buffer.from(`DiskFrame update\nversion ${version}\nsha512 ${sha512}\n`)
           const trusted = (sig) => /^[A-Za-z0-9+/]{86}==$/.test(sig ?? '') && KEYS.some((k) => crypto.verify(null, message,
             crypto.createPublicKey({ key: Buffer.from(k, 'base64'), format: 'der', type: 'spki' }), Buffer.from(sig, 'base64')))
 
           if (MODE === 'sign') {
-            if (EXPECTED_SHA512?.trim() !== sha512) fail('This is not the installer the build reported (sha512)')
+            if (EXPECTED_SETUP?.trim() !== sha512) fail('This is not the installer the build reported (sha512)')
+            if (EXPECTED_PORTABLE?.trim() !== hash(portable)) fail('This is not the portable app the build reported (sha512)')
             if (!DF_UPDATE_SIGNING_KEY?.trim()) fail('DF_UPDATE_SIGNING_KEY is not set in the release environment')
             const sig = crypto.sign(null, message, crypto.createPrivateKey(DF_UPDATE_SIGNING_KEY)).toString('base64')
             if (!trusted(sig)) fail('This key is not one DiskFrame trusts: installed copies would refuse the update')
-            const kept = yml.split(/\r?\n/).filter((l) => l !== '' && !l.startsWith('diskframeSignature:'))
-            fs.writeFileSync('files/latest.yml', [...kept, `diskframeSignature: ${sig}`, ''].join('\n'))
-          } else if (!trusted(field('diskframeSignature'))) fail('The published update has no valid DiskFrame signature')
+            const unsigned = fs.readFileSync('files/latest.yml', 'utf8').replace(/^diskframeSignature:.*\n/m, '')
+            fs.writeFileSync('files/latest.yml', `${unsigned}diskframeSignature: ${sig}\n`)
+          } else if (!trusted(signature)) fail('The published update has no valid DiskFrame signature')
 
           console.log(`DiskFrame ${version}: files complete, checksum and signature valid`)
           console.log(`sha512 ${sha512}`)
       - name: Put the signature on the draft
-        run: gh release upload "$TAG" files/latest.yml --clobber
+        run: |
+          gh release upload "$TAG" files/latest.yml --clobber
+          gh release edit "$TAG" --title "DiskFrame ${TAG#v}"
 
   published:
     if: github.event_name == 'release' && !github.event.release.prerelease
